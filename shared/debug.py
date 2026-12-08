@@ -4,7 +4,7 @@ from lib.constants import (
     find_ndk,
     find_llvm_prebuilts,
     get_mod_data,
-    get_so_name,
+    get_binary_name,
 )
 from lib.run import run
 from lib.util import log
@@ -33,6 +33,7 @@ class DebugArgs:
     no_analyze = arg(
         "A", "no-analyze", False, help="skip running ndk-stack on the backtrace"
     )
+    binary = arg("b", "binary", Path, help="the name of your mod binary")
     alt_input = arg(
         "i",
         "input",
@@ -198,7 +199,10 @@ def run_addrtoline(args: DebugArgs):
     if not addrtoline.exists():
         log("Error:", addrtoline, "not found")
         exit(1)
-    run(addrtoline, "-e", args.symbols_dir / get_so_name(), "-Cfip", args.raw_addr)
+    binary = args.binary
+    if binary is None:
+        binary = get_binary_name()
+    run(addrtoline, "-e", args.symbols_dir / binary, "-Cfip", args.raw_addr)
 
 
 def main(args: DebugArgs):

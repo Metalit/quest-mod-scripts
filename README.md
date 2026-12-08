@@ -1,6 +1,6 @@
 # Quest Mod Scripts
 
-Building and debugging scripts for quest mods, intended to be used with my template (coming soon).
+Building and debugging scripts for quest mods, intended to be used with [my template](https://github.com/Metalit/quest-mod-template).
 
 <details>
 
@@ -37,7 +37,7 @@ Add the following to `workspace` in your `qpm2.json`:
 
 ## Build
 
-Compiles the code into a `.so` library. This script does not create a QMOD, since `qpm qmod zip` exists and will automatically run `qpm s build`.
+Compiles the code into a `.so` library. This script does not create a QMOD, since `2 qmod zip` exists and will automatically run `qpm2 s build`.
 
 - `-b` / `--build`: The directory where the build files will be written. Warning: will be recursively deleted with `--clean`. Default: `build`.
 
@@ -55,11 +55,11 @@ Compiles the code into a `.so` library. This script does not create a QMOD, sinc
 
 - `-p` / `--parallel`: The amount of threads to use while building. Note: only affects the C++ build, not `--java`. Default: 4.
 
-- `-s` / `--source`: The root directory of the project that should contain the `CMakeLists.txt` file. Default: `.` (the current directory with `qpm.json`).
+- `-s` / `--source`: The root directory of the project that should contain the `CMakeLists.txt` file. Default: `.` (the current directory with `qpm2.json`).
 
 ## Copy
 
-Copies libraries and `fileCopies` files to their destinations based on the `mod.json` (generating it with `qpm qmod manifest` as necessary). This script does not actually build the libraries due to the amount of extra arguments that would be necessary to configure the build script.
+Copies libraries and `fileCopies` files to their destinations based on the `mod.json` (generating it with `qpm2 qmod manifest` as necessary). This script does not actually build the libraries due to the amount of extra arguments that would be necessary to configure the build script.
 
 May potentially be extended to support BSML asset files in the future, for utility with hot reload.
 
@@ -67,7 +67,7 @@ May potentially be extended to support BSML asset files in the future, for utili
 
 - `-s` / `--skip`: Skips files that are not found, instead of erroring and exiting the script early.
 
-- `-r` / `--regen`: Always generates the `mod.json`, instead of only doing so when either the `mod.template.json` or `qpm.shared.json` have been more recently modified.
+- `-r` / `--regen`: Always generates the `mod.json`, instead of only doing so when either the `mod.template.json` or `qpm2.shared.json` have been more recently modified.
 
 - `-R` / `--no-regen`: Never generates the `mod.json`, even if it does not exist (erroring in that case). Does nothing if `--regen` is specified.
 
@@ -79,11 +79,15 @@ Finds, pulls, and analyzes the most recent crash stack trace from the device (wi
 
 - `-A` / `--no-analyze`: Skips the analysis step with `ndk-stack`, only outputting the raw stack trace.
 
+- `-b` / `--binary`: The name of your compiled mod binary, relative to the symbols dir. Only used if `--raw-address` is specified.
+
 - `-i` / `--input`: An optional input file to analyze, instead of pulling the most recent from the device.
 
-- `-o` / `--output`: The output file where the stack trace will be written. Default: `crash.log`.
+- `-o` / `--output`: The output file where the stack trace will be written. Default: `crash.log`. Does nothing if `--raw-address` is specified.
 
 - `-q` / `--quiet`: Disables the printing of status information about all found tombstones and log stack traces.
+
+- `-r` / `--raw-address`: Analyzes the provided single address in your mod binary with `addr2line`, instead of a stacktrace. Always prints.
 
 - `-s` / `--symbols`: The directory containing `.so` files with debug information, for use in analysis with `ndk-stack`. Default: `build/debug`.
 
@@ -111,11 +115,11 @@ Note that if `--live` and `--all` are used together, and the game is not already
 
 - `-r` / `--raw`: Disables all processing and normalization of log messages. `--tag` and `--level` will still work.
 
-- `-t` / `--tag`: Filter for a custom log tag, instead of detecting it based on `name` in `qpm.json` (the default tag with my template, or if `MOD_ID` is used). Does nothing if `--all` is specified.
+- `-t` / `--tag`: Filter for a custom log tag, instead of detecting it based on `id` in `qpm2.json` (the default tag with my template and most frequent in all existing mods). Does nothing if `--all` is specified.
 
 - `-T` / `--trim`: Trims header information from log messages. Options (multiple can be specified): `time`, `level`, `tag`, `line`, or `all`. Does nothing if `--raw` is specified.
 
-- `-x` / `--expand-paths`: Adds the current directory to the paths in log messages with function and line information. This can be useful if `PAPER_ROOT_FOLDER_LENGTH` is defined, since VSCode only seems to recognize absolute file paths in `.log` files.
+- `-x` / `--expand-paths`: Adds the current directory to the paths in log messages with function and line information. This can be useful if `PAPER_ROOT_FOLDER_LENGTH` is defined, since VSCode only seems to recognize absolute file paths in `.log` files. Does nothing if `--all` is specified.
 
 ## Profile
 

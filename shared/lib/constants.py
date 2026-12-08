@@ -45,30 +45,31 @@ def get_mod_id() -> str:
         log("Error: qpm.json not found")
         exit(1)
     qpm_json = loads(QPM_JSON_PATH.read_text())
-    name = qpm_json.get("info", {}).get("name")
-    if name is None:
-        log("Error: name not found")
+    mod_id = qpm_json.get("id")
+    if mod_id is None:
+        log("Error: mod id not found")
         exit(1)
-    # how qpm does it by defualt: mod name without spaces
-    # (yes I know this is the MOD_ID, don't blame me...)
-    return str(name).replace(" ", "")
+    return mod_id
 
 
-def get_so_name() -> str:
+def get_binary_name() -> str:
     if not QPM_JSON_PATH.exists():
         log("Error: qpm2.json not found")
         exit(1)
     qpm_json = loads(QPM_JSON_PATH.read_text())
-    info = qpm_json.get("info", {})
-    override = info.get("additionalData", {}).get("overrideSoName")
-    if override is not None:
-        return override
-    mod_id: str | None = info.get("id")
-    mod_version: str | None = info.get("version")
-    if mod_id is None or mod_version is None:
-        log("Error: mod id or version not found in qpm2.json")
+    binaries = qpm_json.get("workspace", {}).get("outBinaries", [])
+    if len(binaries) == 1:
+        return Path(binaries[0]).name
+    mod_id = qpm_json.get("id")
+    if mod_id is None:
+        log("Error: mod id not found")
         exit(1)
-    return f"lib{mod_id}_{mod_version.replace('.', '_')}.so"
+    # QPM has no specific handling for spaces anymore
+    if " " in mod_id:
+        log("Error: binary name cannot be inferred")
+        exit(1)
+    # Other things could also make this invalid, but that's a massive pain to check
+    return f"lib{mod_id}.so"
 
 
 __all__ = [
@@ -82,5 +83,5 @@ __all__ = [
     "find_llvm_prebuilts",
     "get_mod_data",
     "get_mod_id",
-    "get_so_name",
+    "get_binary_name",
 ]

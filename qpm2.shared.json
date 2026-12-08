@@ -3,7 +3,7 @@
   "config": {
     "configVersion": "2.0.0",
     "id": "mod-scripts",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "additionalData": {
       "description": "Python scripts for mod development",
       "author": "Metalit",
