@@ -34,7 +34,7 @@ jobs:
         uses: Fernthedev/qpm-action@v2
         with:
           restore: true
-          resolve_ndk: false
+          resolve_ndk: true
           cache: true
 
           publish: now
