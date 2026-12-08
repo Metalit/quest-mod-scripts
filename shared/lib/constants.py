@@ -7,8 +7,8 @@ from pathlib import Path
 PROJECT_PATH = Path.cwd()
 MOD_JSON_PATH = PROJECT_PATH / "mod.json"
 MOD_TEMPLATE_PATH = PROJECT_PATH / "mod.template.json"
-QPM_JSON_PATH = PROJECT_PATH / "qpm.json"
-QPM_SHARED_PATH = PROJECT_PATH / "qpm.shared.json"
+QPM_JSON_PATH = PROJECT_PATH / "qpm2.json"
+QPM_SHARED_PATH = PROJECT_PATH / "qpm2.shared.json"
 
 DEFAULT_APP = "com.beatgames.beatsaber"
 
@@ -56,7 +56,7 @@ def get_mod_id() -> str:
 
 def get_so_name() -> str:
     if not QPM_JSON_PATH.exists():
-        log("Error: qpm.json not found")
+        log("Error: qpm2.json not found")
         exit(1)
     qpm_json = loads(QPM_JSON_PATH.read_text())
     info = qpm_json.get("info", {})
@@ -66,7 +66,7 @@ def get_so_name() -> str:
     mod_id: str | None = info.get("id")
     mod_version: str | None = info.get("version")
     if mod_id is None or mod_version is None:
-        log("Error: mod id or version not found in qpm.json")
+        log("Error: mod id or version not found in qpm2.json")
         exit(1)
     return f"lib{mod_id}_{mod_version.replace('.', '_')}.so"
 

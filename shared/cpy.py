@@ -86,12 +86,12 @@ def update_mod_json(args: CopyArgs):
             "Error: cannot generate mod.json without mod.template.json and qpm.shared.json"
         )
         exit(1)
-    run("qpm qmod manifest", wd=PROJECT_PATH)
+    run("qpm2 qmod manifest", wd=PROJECT_PATH)
 
 
 def find_qmod_searches(args: CopyArgs) -> List[Path]:
     qpm_json = loads(QPM_SHARED_PATH.read_text())
-    search_paths = qpm_json["config"]["workspace"]["qmodIncludeDirs"]
+    search_paths = qpm_json["config"]["qmod"]["searchDirs"]
 
     if len(search_paths) == 0:
         if args.skip_missing:
