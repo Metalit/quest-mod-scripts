@@ -95,10 +95,10 @@ def find_qmod_searches(args: CopyArgs) -> List[Path]:
 
     if len(search_paths) == 0:
         if args.skip_missing:
-            log("Warning: empty qmodIncludeDirs")
+            log("Warning: empty qmod.searchDirs")
             return []
         else:
-            log("Error: empty qmodIncludeDirs, cannot copy")
+            log("Error: empty qmod.searchDirs, cannot copy")
             exit(1)
 
     return [Path(p) for p in search_paths]
