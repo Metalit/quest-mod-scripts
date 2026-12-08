@@ -38,5 +38,6 @@ jobs:
           cache: true
 
           publish: now
+          publish_token: ${{ secrets.QPM_KEY }}
           version: ${{ github.event.inputs.release_version }}
           tag: "v${{ github.event.inputs.release_version }}"
