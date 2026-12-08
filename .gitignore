@@ -1,3 +1,4 @@
 *.cmake
 ndkpath.txt
 __pycache__/
+*.qpkg

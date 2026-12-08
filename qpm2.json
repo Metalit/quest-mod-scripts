@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.schema.json",
+  "configVersion": "2.0.0",
+  "id": "mod-scripts",
+  "version": "1.0.2",
+  "additionalData": {
+    "description": "Python scripts for mod development",
+    "author": "Metalit",
+    "license": "MIT",
+    "url": "https://github.com/Metalit/quest-mod-scripts"
+  },
+  "workspace": {
+    "ndk": "^29.0.14206865"
+  },
+  "dependenciesDirectory": "extern",
+  "sharedDirectory": "shared"
+}

@@ -4,11 +4,11 @@ Building and debugging scripts for quest mods, intended to be used with my templ
 
 <details>
 
-<summary>How to add to an existing QPM package</summary>
+<summary>How to add to an existing QPM2 package</summary>
 
-Run: `qpm dependency add mod-scripts`
+Run: `qpm2 add mod-scripts`
 
-Add the following to `workspace` in your `qpm.json`:
+Add the following to `workspace` in your `qpm2.json`:
 
 ```json
 "scripts": {
