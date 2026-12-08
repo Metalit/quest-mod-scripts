@@ -37,7 +37,7 @@ Add the following to `workspace` in your `qpm2.json`:
 
 ## Build
 
-Compiles the code into a `.so` library. This script does not create a QMOD, since `2 qmod zip` exists and will automatically run `qpm2 s build`.
+Compiles the code into a `.so` library. This script does not create a QMOD, since `qpm2 qmod zip` exists and will automatically run `qpm2 s build`.
 
 - `-b` / `--build`: The directory where the build files will be written. Warning: will be recursively deleted with `--clean`. Default: `build`.
 
