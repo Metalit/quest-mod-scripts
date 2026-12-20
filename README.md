@@ -13,29 +13,48 @@ Add the following to `workspace` in your `qpm2.json`:
 ```json
 "scripts": {
   "build": [
-    "python ./extern/includes/mod-scripts/shared/build.py $0:?"
+    "python ./extern/includes/mod-scripts/build.py $0:?"
   ],
   "copy": [
-    "python ./extern/includes/mod-scripts/shared/cpy.py $0:?"
+    "python ./extern/includes/mod-scripts/cpy.py $0:?"
   ],
   "dbg": [
-    "python ./extern/includes/mod-scripts/shared/dbg.py $0:?"
+    "python ./extern/includes/mod-scripts/dbg.py $0:?"
   ],
   "log": [
-    "python ./extern/includes/mod-scripts/shared/log.py $0:?"
+    "python ./extern/includes/mod-scripts/log.py $0:?"
   ],
   "profile": [
-    "python ./extern/includes/mod-scripts/shared/profile.py $0:?"
+    "python ./extern/includes/mod-scripts/profile.py $0:?"
   ],
   "restart": [
-    "python ./extern/includes/mod-scripts/shared/restart.py $0:?"
+    "python ./extern/includes/mod-scripts/restart.py $0:?"
   ]
 },
 ```
 
+Add the following to your `CMakeLists.txt`:
+
+```cmake
+include(extern/includes/mod-scripts/loader.cmake)
+
+read_mod_info(MOD_ID MOD_VERSION)
+set(COMPILE_ID ${MOD_ID})
+
+apply_ndk_toolchain()
+
+# ...project(), add_library(), other options
+
+apply_build_definitions(${COMPILE_ID})
+
+apply_qpm_toolchain(${COMPILE_ID})
+```
+
 </details>
 
-## Build
+## Scripts
+
+### Build
 
 Compiles the code into a `.so` library. This script does not create a QMOD, since `qpm2 qmod zip` exists and will automatically run `qpm2 s build`.
 
@@ -57,7 +76,7 @@ Compiles the code into a `.so` library. This script does not create a QMOD, sinc
 
 - `-s` / `--source`: The root directory of the project that should contain the `CMakeLists.txt` file. Default: `.` (the current directory with `qpm2.json`).
 
-## Copy
+### Copy
 
 Copies libraries and `fileCopies` files to their destinations based on the `mod.json` (generating it with `qpm2 qmod manifest` as necessary). This script does not actually build the libraries due to the amount of extra arguments that would be necessary to configure the build script.
 
@@ -71,7 +90,7 @@ May potentially be extended to support BSML asset files in the future, for utili
 
 - `-R` / `--no-regen`: Never generates the `mod.json`, even if it does not exist (erroring in that case). Does nothing if `--regen` is specified.
 
-## Debug
+### Debug
 
 Finds, pulls, and analyzes the most recent crash stack trace from the device (with `ndk-stack`). Searches both tombstone files and the global `Paperlog.log` file, for `trace_exception`s.
 
@@ -91,7 +110,7 @@ Finds, pulls, and analyzes the most recent crash stack trace from the device (wi
 
 - `-s` / `--symbols`: The directory containing `.so` files with debug information, for use in analysis with `ndk-stack`. Default: `build/debug`.
 
-## Log
+### Log
 
 Retrieves messages logged by mods (primarily with [paperlog](https://github.com/Fernthedev/paperlog)) with a lot of options.
 
@@ -121,7 +140,7 @@ Note that if `--live` and `--all` are used together, and the game is not already
 
 - `-x` / `--expand-paths`: Adds the current directory to the paths in log messages with function and line information. This can be useful if `PAPER_ROOT_FOLDER_LENGTH` is defined, since VSCode only seems to recognize absolute file paths in `.log` files. Does nothing if `--all` is specified.
 
-## Profile
+### Profile
 
 Profiles the game's (CPU) performance to a HTML output file, using the NDK Simpleperf tool. This requires the game to be patched with debugging allowed in its manifest, unless `adb root` is available.
 
@@ -139,7 +158,7 @@ Profiles the game's (CPU) performance to a HTML output file, using the NDK Simpl
 
 - `-u` / `--use-root`: Attempts to use `adb root` for the profiling, bypassing the need for the app to be debuggable. Does nothing if `--no-profile` is specified.
 
-## Restart
+### Restart
 
 Launches the game, closing it if it was already running, so that newly copied or installed mods can be automatically reloaded. Can also modify the proximity sensor state and power on the device.
 
@@ -152,3 +171,17 @@ Launches the game, closing it if it was already running, so that newly copied or
 - `-P` / `--proximity`: Enables the proximity sensor on Quest headsets, which makes the screen go black if an object (typically your head) is detected close to the area directly above the lenses. Does nothing if `--no-proximity` is specified.
 
 - `-N` / `--no-proximity`: Disables the proximity sensor on Quest headsets, allowing it to stay awake even when not worn.
+
+## CMake
+
+### `loader.cmake`
+
+Provides helper functions to load build information in CMake.
+
+`apply_ndk_toolchain`: Finds the Android NDK based on `ndkpath.txt`, or the `ANDROID_NDK_HOME` environment variable if not found, and applies its CMake toolchain file. Takes no arguments, and must be called before `project()`.
+
+`read_mod_info`: Simply reads the mod ID and version from `qpm2.json` to the provided output variables. Generally used like `read_mod_info(MOD_ID MOD_VERSION)`.
+
+`apply_qpm_toolchain`: Applies dependency package configuration from QPM2's toolchain file, like include paths and compiler flags, to the specified target. Generally used like `apply_qpm_toolchain(${COMPILE_ID})`, and must go after `add_library()`. `QPM_TOOLCHAIN_DATA_FILE` can be set beforehand to override the toolchain path, otherwise it will use `workspace/toolchainOut` (in `qpm2.json`) or `toolchain.json` if not present.
+
+`apply_build_definitions`: Loads custom `-D` definitions from the Build script and applies them to the specified target. Generally used like `apply_build_definitions(${COMPILE_ID})`, and must go after `add_library()`.
